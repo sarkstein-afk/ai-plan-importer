@@ -1,20 +1,27 @@
+import 'react-native-url-polyfill/auto';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import { useEffect } from 'react';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { AppNavigator } from './src/navigation/AppNavigator';
+import { useAuthStore } from './src/stores/authStore';
+import { useSettingsStore } from './src/stores/settingsStore';
 
 export default function App() {
+  const hydrate = useAuthStore((state) => state.hydrate);
+  const hydrateSettings = useSettingsStore((state) => state.hydrate);
+
+  useEffect(() => {
+    hydrate();
+    hydrateSettings();
+  }, [hydrate, hydrateSettings]);
+
   return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <SafeAreaProvider>
+      <NavigationContainer>
+        <AppNavigator />
+        <StatusBar style="dark" />
+      </NavigationContainer>
+    </SafeAreaProvider>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
